@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: school-supply-command-center
+    runtime: python
+    plan: starter
+    buildCommand: ""
+    startCommand: python3 server.py
+    envVars:
+      - key: DATA_FILE
+        value: /opt/render/project/data/store.json
+    disk:
+      name: supply-data
+      mountPath: /opt/render/project/data
+      sizeGB: 1

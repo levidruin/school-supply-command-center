@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>School Supply Command Center</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background-orb orb-a"></div>
+    <div class="background-orb orb-b"></div>
+
+    <main class="shell">
+      <header class="hero animate-rise">
+        <div>
+          <p class="eyebrow">Live School Inventory</p>
+          <h1>Supply Command Center</h1>
+          <p class="subtitle">
+            Track what you have, where it lives, and what to reorder before stock runs out.
+          </p>
+        </div>
+        <div class="session-card">
+          <label for="userName">Your Name</label>
+          <input id="userName" type="text" maxlength="80" placeholder="Front Office, Mr. Lee, Ms. Carter..." />
+          <div class="status-row">
+            <span id="connectionDot" class="dot"></span>
+            <span id="connectionText">Connecting...</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="metrics animate-rise delay-1" id="metrics"></section>
+
+      <section class="workspace animate-rise delay-2">
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Add Supply</h2>
+            <p>Quick entry for office inventory.</p>
+          </div>
+
+          <form id="addItemForm" class="grid-form">
+            <label>
+              Item Name
+              <input id="itemName" name="name" required maxlength="120" placeholder="Dry erase markers" />
+            </label>
+
+            <label>
+              Quantity
+              <input id="itemQty" name="quantity" type="number" min="0" step="1" value="0" required />
+            </label>
+
+            <label>
+              Unit
+              <input id="itemUnit" name="unit" maxlength="30" placeholder="boxes, packs, units" value="units" />
+            </label>
+
+            <label>
+              Location
+              <input id="itemLocation" name="location" maxlength="120" placeholder="Office Closet A" value="Main Office" />
+            </label>
+
+            <label>
+              Reorder Level
+              <input id="itemReorder" name="reorderLevel" type="number" min="0" step="1" value="5" />
+            </label>
+
+            <label class="full-width">
+              Notes
+              <input id="itemNotes" name="notes" maxlength="280" placeholder="Any details (size, color, room)" />
+            </label>
+
+            <button type="submit" class="btn btn-primary full-width">Add Item</button>
+          </form>
+        </article>
+
+        <article class="panel large">
+          <div class="inventory-topbar">
+            <div>
+              <h2>Inventory</h2>
+              <p>Every teacher update syncs live for everyone.</p>
+            </div>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search item or location..." />
+              <label class="toggle">
+                <input id="lowStockOnly" type="checkbox" />
+                Low stock only
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Unit</th>
+                  <th>Location</th>
+                  <th>Reorder At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="workspace secondary animate-rise delay-3">
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Order Radar</h2>
+            <p>What should be reordered now.</p>
+          </div>
+          <ul id="orderList" class="list"></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Where Things Are</h2>
+            <p>Grouped by storage location.</p>
+          </div>
+          <ul id="locationList" class="list"></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Recent Activity</h2>
+            <p>Latest check-outs, restocks, and edits.</p>
+          </div>
+          <ul id="activityList" class="activity"></ul>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="txnDialog" class="modal">
+      <form method="dialog" id="txnDialogForm" class="modal-form">
+        <h3 id="txnTitle">Adjust Item</h3>
+        <p id="txnSubtitle"></p>
+
+        <label>
+          Amount
+          <input id="txnAmount" type="number" min="1" step="1" required />
+        </label>
+
+        <label>
+          Note
+          <input id="txnNote" maxlength="240" placeholder="Optional reason" />
+        </label>
+
+        <menu>
+          <button value="cancel" class="btn btn-ghost" type="submit">Cancel</button>
+          <button id="txnSubmitBtn" value="default" class="btn btn-primary" type="submit">Save</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="editDialog" class="modal">
+      <form method="dialog" id="editDialogForm" class="modal-form">
+        <h3>Edit Item</h3>
+        <p id="editItemMeta"></p>
+
+        <label>
+          Name
+          <input id="editName" maxlength="120" required />
+        </label>
+
+        <label>
+          Quantity
+          <input id="editQuantity" type="number" min="0" step="1" required />
+        </label>
+
+        <label>
+          Unit
+          <input id="editUnit" maxlength="30" />
+        </label>
+
+        <label>
+          Location
+          <input id="editLocation" maxlength="120" />
+        </label>
+
+        <label>
+          Reorder Level
+          <input id="editReorder" type="number" min="0" step="1" />
+        </label>
+
+        <label>
+          Notes
+          <input id="editNotes" maxlength="280" />
+        </label>
+
+        <menu class="edit-menu">
+          <button id="deleteItemBtn" value="destructive" class="btn btn-danger" type="button">Delete</button>
+          <div class="spacer"></div>
+          <button value="cancel" class="btn btn-ghost" type="submit">Cancel</button>
+          <button id="saveItemBtn" value="default" class="btn btn-primary" type="submit">Save Changes</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <template id="emptyStateTemplate">
+      <li class="empty">Nothing yet.</li>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
